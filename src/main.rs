@@ -1,0 +1,47 @@
+mod day1;
+mod day2;
+mod day3;
+
+use std::io::{self, Write};
+
+fn main() {
+    let mut day_to_do = 0;
+    let mut part_of_day = 0;
+
+    while day_to_do < 1 || day_to_do > 12 {
+        print!("What day do you want to run [1..12]: ");
+        io::stdout().flush().expect("Failed to flush stdout");
+
+        let mut input = String::new();
+        io::stdin()
+            .read_line(&mut input)
+            .expect("Failed to read line");
+        day_to_do = input.trim().parse().expect("Pleas enter a number");
+    }
+
+    while part_of_day < 1 || part_of_day > 2 {
+        print!("What part of the day do you want to run [1 or 2]: ");
+        io::stdout().flush().expect("Failed to flush stdout");
+
+        let mut input = String::new();
+        io::stdin()
+            .read_line(&mut input)
+            .expect("Failed to read line");
+        part_of_day = input.trim().parse().expect("Pleas enter a number");
+    }
+
+    match day_to_do {
+        1 => match part_of_day {
+            1 => println!("Result : {}", day1::part1()),
+            2 => println!("Result : {}", day1::part2()),
+            _ => println!("Error"),
+        },
+        2 => match part_of_day {
+            1 => println!("Result : {}", day2::part1()),
+            2 => println!("Result : {}", day2::part2()),
+            _ => println!("Error"),
+        },
+        _ => println!("Error")
+    }
+
+}
