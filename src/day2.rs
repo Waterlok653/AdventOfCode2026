@@ -17,19 +17,18 @@ pub fn part1() -> i32{
         }
     }
 
-    return count-1;
-
+    count-1
 }
-fn next(curent:char) -> char{
-     match curent {
-         'r' => return 'o',
-         'o' => return 'y',
-         'y' => return 'g',
-         'g' => return 'b',
-         'b' => return 'v',
-         'v' => return 'r',
-         _ => return 'r',
-    };
+fn next(current:char) -> char{
+     match current {
+         'r' => 'o',
+         'o' => 'y',
+         'y' => 'g',
+         'g' => 'b',
+         'b' => 'v',
+         'v' => 'r',
+         _ => 'r',
+     }
 }
 
 
@@ -60,7 +59,7 @@ pub fn part2() -> i32{
             if x == 0{
                 break;
             }
-            if(count[index] > 0){
+            if count[index] > 0{
                 real += x;
                 count[index] -= 1;
             }
@@ -69,5 +68,5 @@ pub fn part2() -> i32{
             break;
         }
     }
-    return real;
+    real
 }
