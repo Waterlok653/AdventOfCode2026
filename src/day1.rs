@@ -6,9 +6,11 @@ pub fn part1() -> i32{
     let input = fs::read_to_string("/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day1.txt").expect("Error reading the file");
     let inputs = input.split("\n");
 
+    //to store all the quantity of every object
     let mut quantity: HashMap<String, i32> = HashMap::new();
 
     for x in inputs {
+        //it is already known
         if(quantity.contains_key(x)){
             let number = quantity.get(x).unwrap();
             quantity.insert(x.parse().unwrap(), number+1);
@@ -19,6 +21,7 @@ pub fn part1() -> i32{
         }
     }
 
+    //order by descending
     let mut result: Vec<_> = quantity.iter().collect();
     result.sort_by(|a, b| b.1.cmp(a.1));
 
@@ -32,9 +35,11 @@ pub fn part2() -> i32{
     let input = fs::read_to_string("/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day1.txt").expect("Error reading the file");
     let inputs = input.split("\n");
 
+    //to store all the quantity of every object
     let mut quantity: HashMap<String, i32> = HashMap::new();
 
     for x in inputs {
+        //it is already known
         if(quantity.contains_key(x)){
             let number = quantity.get(x).unwrap();
             quantity.insert(x.parse().unwrap(), number+1);
@@ -45,6 +50,7 @@ pub fn part2() -> i32{
         }
     }
 
+    //order by ascending
     let mut result: Vec<_> = quantity.iter().collect();
     result.sort_by(|a, b| a.1.cmp(b.1));
 
