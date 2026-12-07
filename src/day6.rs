@@ -203,12 +203,6 @@ pub fn part2() {
             if tmptable[dest_i][dest_j]  == 1 {
                 pos2[0] = Possition { x: (dest_i) as i32, y: dest_j as i32 };
             }
-            if tmptable[dest_i][dest_j]  == 2 {
-                pos2[1] = Possition {x: (dest_i) as i32, y: dest_j as i32 };
-            }
-            if tmptable[dest_i][dest_j]  == 3 {
-                pos2[2] = Possition {x: (dest_i) as i32, y: dest_j as i32 };
-            }
             if tmptable[dest_i][dest_j]  == 2026 {
                 pos2[3] = Possition {x: (dest_i) as i32, y: dest_j as i32 };
             }
