@@ -84,9 +84,7 @@ pub fn part2(){
         }
     }
 
-
-    while prog.position.iter().find(|x| {(*(*x)).0.eq("X")}).is_none() {
-        prog.run();
+    while prog.position.iter().find(|x| {(*(*x)).0.eq("X")}).is_none() && prog.at.iter().find(|x| {(*(*x)).0.eq("X")}).is_none() {
 
         let mut hash_betwen :HashMap<String, i32> = HashMap::new();
         let mut hash_betwen_inverse :HashMap<i32, String> = HashMap::new();
@@ -150,38 +148,57 @@ pub fn part2(){
         let mut matrix = Matrix::new(matric).unwrap();
         matrix.reduced_row_echelon(&mut linrow::operation_logger::NoopLogger {});
 
-        let mut count = 0;
-        for (name, column) in hash_betwen {
-            count += 1;
-            if prog.position.iter().find(|x| {(*(*x)).0.eq(&name)}).is_none() {
-                for i in 0..num_rows {
-                    if matrix[i].row_elems[column as usize] != 0f64
-                    {
-                        let mut sumx = 0;
-                        let mut sumy = 0;
-                        let mut is_correct = true;
-                        for j in 0..matrix[i].row_elems.len() {
-                            if j as i32 != column && matrix[i].row_elems[j] != 0f64
-                            {
-                                let position = prog.position.iter().find(|x| {(*(*x)).0.eq(hash_betwen_inverse.get(&(j as i32)).unwrap())});
-                                if position.is_none() {
-                                    is_correct = false;
-                                    break;
-                                }
-                                let (name_unwrap, x_un, y_un) = position.unwrap();
-                                sumx += ((*x_un as f64) *  matrix[i].row_elems[column as usize]) as i32;
-                                sumy += ((*y_un as f64) *  matrix[i].row_elems[column as usize]) as i32;
-                            }
-                        }
-                        if !is_correct {
-                            break;
-                        }
 
-                        prog.position.push((name.to_string(), sumx, sumy));
+        let mut did_add_info = true;
+        while did_add_info {
+            println!("{}", prog.at.len());
+            did_add_info = false;
+            for (name, column) in &hash_betwen {
+                if prog.position.iter().find(|x| { (*(*x)).0.eq(name) }).is_none() && prog.at.iter().find(|x| { (*(*x)).0.eq(name) }).is_none() {
+                    for i in 0..num_rows {
+                        if matrix[i].row_elems[*column as usize] != 0f64
+                        {
+                            let mut sumx = 0f64;
+                            let mut sumy = 0f64;
+                            let mut is_correct = true;
+                            for j in 0..matrix[i].row_elems.len() {
+                                if j as i32 != *column && matrix[i].row_elems[j] != 0f64
+                                {
+                                    let mut position = prog.position.iter().find(|x| { (*(*x)).0.eq(hash_betwen_inverse.get(&(j as i32)).unwrap()) });
+                                    if position.is_none() {
+                                        position = prog.at.iter().find(|x| { (*(*x)).0.eq(hash_betwen_inverse.get(&(j as i32)).unwrap()) });
+                                        if position.is_none() {
+                                            is_correct = false;
+                                            break;
+                                        }
+                                    }
+                                    let (name_unwrap, x_un, y_un) = position.unwrap();
+                                    sumx += ((*x_un as f64) * matrix[i].row_elems[j]);
+                                    sumy += ((*y_un as f64) * matrix[i].row_elems[j]);
+                                }
+                            }
+                            if !is_correct {
+                                let xxx = name;
+                                break;
+                            }
+
+                            let pivot = matrix[i].row_elems[*column as usize];
+                            let final_x = ((-(sumx as f64)) / pivot).round();
+                            let final_y = ((-(sumy as f64)) / pivot).round();
+                            if final_x - final_x.round() != 0f64 || final_y - final_y.round() != 0f64 {
+                                let gg = 0f64;
+                            }
+                            prog.at.push((name.to_string(), final_x as i32, final_y as i32));
+                            did_add_info = true;
+                        }
                     }
                 }
             }
         }
+
+        println!("Iteration {}: {} positions before", iteration, prog.position.len());
+        prog.run();
+        println!("Iteration {}: {} positions after", iteration, prog.position.len());
     }
 
     let (name, x, y) = prog.position.iter().find(|x| {(*(*x)).0.eq("X")}).unwrap();
