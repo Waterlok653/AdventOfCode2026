@@ -251,4 +251,9 @@ ascent! {
     //if it know the deplacement on a trypoint
     position(front, x + dx / 2, y + dy / 2) <-- betwen(center, front, back), from(front, back, dx, dy), position(center, x, y);
     position(back, x - dx / 2, y - dy / 2) <-- betwen(center, front, back), from(front, back, dx, dy), position(center, x, y);
+
+
+    from(center, center_other, dx, dy) <--  betwen(center, front, back), betwen(center_other, front_other, back_other), from(front, front_other, dx, dy), from(back, back_other, dx, dy);
+    from(front, front_other, dx, dy) <--  betwen(center, front, back), betwen(center_other, front_other, back_other), from(center, center_other, dx, dy), from(back, back_other, dx, dy);
+    from(back, back_other, dx, dy) <--  betwen(center, front, back), betwen(center_other, front_other, back_other), from(front, front_other, dx, dy), from(center, center_other, dx, dy);
 }
