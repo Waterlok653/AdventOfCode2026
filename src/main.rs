@@ -5,6 +5,9 @@ mod day4;
 mod day5;
 mod day6;
 mod day7;
+mod day8;
+mod day9;
+
 use std::io::{self, Write};
 
 fn main() {
@@ -69,7 +72,11 @@ fn main() {
             2 => day7::part2(),
             _ => println!("Error"),
         },
-        _ => println!("Error")
+        8 => match part_of_day {
+            1 => day8::part1(),
+            2 => day8::part2(),
+            _ => println!("Error"),
+        },
+        _ => println!("Error"),
     }
-
 }

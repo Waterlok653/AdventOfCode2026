@@ -1,7 +1,10 @@
 use std::fs;
 
-pub fn part1() -> i32{
-    let input = fs::read_to_string("/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day2.txt").expect("Error reading the file");
+pub fn part1() -> i32 {
+    let input = fs::read_to_string(
+        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day2.txt",
+    )
+    .expect("Error reading the file");
     let inputs = input.chars();
     let mut count = 0;
     let mut current = 'r';
@@ -11,36 +14,38 @@ pub fn part1() -> i32{
             if x == current {
                 current = next(current);
                 //to move after if we have to same destination in a row
-                count+=1;
+                count += 1;
                 break;
             }
             current = next(current);
-            count+=1;
+            count += 1;
         }
     }
 
     //to fix the of by one error
-    count-1
+    count - 1
 }
 
 //to know the next object on band
-fn next(current:char) -> char{
-     match current {
-         'r' => 'o',
-         'o' => 'y',
-         'y' => 'g',
-         'g' => 'b',
-         'b' => 'v',
-         'v' => 'r',
-         _ => 'r',
-     }
+fn next(current: char) -> char {
+    match current {
+        'r' => 'o',
+        'o' => 'y',
+        'y' => 'g',
+        'g' => 'b',
+        'b' => 'v',
+        'v' => 'r',
+        _ => 'r',
+    }
 }
 
-
-pub fn part2() -> i32{
-    let input = fs::read_to_string("/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day2.txt").expect("Error reading the file");
+pub fn part2() -> i32 {
+    let input = fs::read_to_string(
+        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day2.txt",
+    )
+    .expect("Error reading the file");
     let inputs = input.chars();
-    let mut count = [0, 0, 0,0,0,0];
+    let mut count = [0, 0, 0, 0, 0, 0];
 
     //count every letter
     for x in inputs {
@@ -68,11 +73,11 @@ pub fn part2() -> i32{
             //the next letter is not of 6 but 5
             x -= 1;
             //if there is not a single next letter
-            if x == 0{
+            if x == 0 {
                 break;
             }
             //we move to the next position
-            if count[index] > 0{
+            if count[index] > 0 {
                 real += x;
                 count[index] -= 1;
             }

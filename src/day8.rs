@@ -1,5 +1,4 @@
 use std::fs;
-use std::ops::Index;
 
 pub fn part1() {
     let input = fs::read_to_string(
@@ -84,12 +83,12 @@ pub fn part2() {
 
     print!("Result : ");
     for i in password_start - 1..password_start + password_length - 1 {
-        print!("{}", FindCharFor(i, password.to_string()));
+        print!("{}", find_char_for(i, password.to_string()));
     }
     println!();
 }
 
-fn FindCharFor(index: i64, root: String) -> char {
+fn find_char_for(index: i64, root: String) -> char {
     if index < root.len() as i64 {
         return root.chars().nth(index as usize).unwrap();
     }
@@ -104,5 +103,5 @@ fn FindCharFor(index: i64, root: String) -> char {
             break;
         }
     }
-    return FindCharFor(step + (sum - pos) - 1, root);
+    return find_char_for(step + (sum - pos) - 1, root);
 }
