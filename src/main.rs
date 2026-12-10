@@ -82,7 +82,12 @@ fn main() {
                 2 => println!("Result : {}", day9::part2()),
                 _ => println!("Error"),
             },
+            10 => match part_of_day {
+                1 => println!("Result : {}", day10::part1()),
+                2 => println!("Result : {}", day10::part2()),
+                _ => println!("Error"),
+            },
             _ => println!("Error"),
         }
-    
+
 }

@@ -636,8 +636,10 @@ fn finde_pavement(
 }
 
 fn containe_a_loop(board: &Vec<Vec<char>>, count_of_block: i32) -> Loops {
-            for k in 0..LIST_OF_CHANGE.lock().unwrap().len() {
-            let &(i, j) = LIST_OF_CHANGE.lock().unwrap().get(k).unwrap();
+    let mut list_of_change_local:Vec<(usize, usize)> = Vec::new();
+    while !LIST_OF_CHANGE.lock().unwrap().is_empty() {
+        let (i, j) = LIST_OF_CHANGE.lock().unwrap().remove(0);
+        list_of_change_local.push((i,j));
             let mut top = '0';
             let mut left = '0';
             let mut bottom = '0';
@@ -1296,99 +1298,98 @@ fn containe_a_loop(board: &Vec<Vec<char>>, count_of_block: i32) -> Loops {
         }
     }
 
-    while !LIST_OF_CHANGE.lock().unwrap().is_empty() {
-        let (i,j) = LIST_OF_CHANGE.lock().unwrap().remove(0);
-            if board[i][j] == '.' || board[i][j] == '#' {
-                continue;
-            }
-            let mut x = i;
-            let mut y = j;
-            let mut is_first = true;
-            let (dx, dy) = start_from(board[x][y]);
-            let mut x_from = (i as i32 + dx) as usize;
-            let mut y_from = (j as i32 + dy) as usize;
-            let mut sum_visited = 0i32;
-            while !(x == i && y == j) || is_first {
-                is_first = false;
-                match board[x][y] {
-                    '|' => {
-                        if x - 1 == x_from {
-                            x_from = x;
-                            y_from = y;
-                            x += 1;
-                        } else {
-                            x_from = x;
-                            y_from = y;
-                            x -= 1;
-                        }
+    while !list_of_change_local.is_empty() {
+        let (i, j) = list_of_change_local.remove(0);
+        if board[i][j] == '.' || board[i][j] == '#' {
+            continue;
+        }
+        let mut x = i;
+        let mut y = j;
+        let mut is_first = true;
+        let (dx, dy) = start_from(board[x][y]);
+        let mut x_from = (i as i32 + dx) as usize;
+        let mut y_from = (j as i32 + dy) as usize;
+        let mut sum_visited = 0i32;
+        while !(x == i && y == j) || is_first {
+            is_first = false;
+            match board[x][y] {
+                '|' => {
+                    if x - 1 == x_from {
+                        x_from = x;
+                        y_from = y;
+                        x += 1;
+                    } else {
+                        x_from = x;
+                        y_from = y;
+                        x -= 1;
                     }
-                    'F' => {
-                        if x + 1 == x_from {
-                            x_from = x;
-                            y_from = y;
-                            y += 1;
-                        } else {
-                            x_from = x;
-                            y_from = y;
-                            x += 1;
-                        }
-                    }
-                    'L' => {
-                        if x - 1 == x_from {
-                            x_from = x;
-                            y_from = y;
-                            y += 1;
-                        } else {
-                            x_from = x;
-                            y_from = y;
-                            x -= 1;
-                        }
-                    }
-                    '-' => {
-                        if y - 1 == y_from {
-                            x_from = x;
-                            y_from = y;
-                            y += 1;
-                        } else {
-                            x_from = x;
-                            y_from = y;
-                            y -= 1;
-                        }
-                    }
-                    '7' => {
-                        if x + 1 == x_from {
-                            x_from = x;
-                            y_from = y;
-                            y -= 1;
-                        } else {
-                            x_from = x;
-                            y_from = y;
-                            x += 1;
-                        }
-                    }
-                    'J' => {
-                        if x - 1 == x_from {
-                            x_from = x;
-                            y_from = y;
-                            y -= 1;
-                        } else {
-                            x_from = x;
-                            y_from = y;
-                            x -= 1;
-                        }
-                    }
-                    '.' => break,
-                    _ => {}
                 }
-
-                sum_visited += 1;
-            }
-            if x == i && j == y {
-                if sum_visited + count_of_block == (board.len() * board[0].len()) as i32 {
-                    return Loops::One;
+                'F' => {
+                    if x + 1 == x_from {
+                        x_from = x;
+                        y_from = y;
+                        y += 1;
+                    } else {
+                        x_from = x;
+                        y_from = y;
+                        x += 1;
+                    }
                 }
-                return Loops::More;
+                'L' => {
+                    if x - 1 == x_from {
+                        x_from = x;
+                        y_from = y;
+                        y += 1;
+                    } else {
+                        x_from = x;
+                        y_from = y;
+                        x -= 1;
+                    }
+                }
+                '-' => {
+                    if y - 1 == y_from {
+                        x_from = x;
+                        y_from = y;
+                        y += 1;
+                    } else {
+                        x_from = x;
+                        y_from = y;
+                        y -= 1;
+                    }
+                }
+                '7' => {
+                    if x + 1 == x_from {
+                        x_from = x;
+                        y_from = y;
+                        y -= 1;
+                    } else {
+                        x_from = x;
+                        y_from = y;
+                        x += 1;
+                    }
+                }
+                'J' => {
+                    if x - 1 == x_from {
+                        x_from = x;
+                        y_from = y;
+                        y -= 1;
+                    } else {
+                        x_from = x;
+                        y_from = y;
+                        x -= 1;
+                    }
+                }
+                '.' => break,
+                _ => {}
+            }
 
+            sum_visited += 1;
+        }
+        if x == i && j == y {
+            if sum_visited + count_of_block == (board.len() * board[0].len()) as i32 {
+                return Loops::One;
+            }
+            return Loops::More;
         }
     }
 
