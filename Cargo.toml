@@ -6,5 +6,3 @@ edition = "2024"
 [dependencies]
 ascent = "*"
 linrow = "2.9.1"
-ascent-byods-rels = "*"
-ordered-float = "5"
