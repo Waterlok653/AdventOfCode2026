@@ -36,53 +36,53 @@ fn main() {
             .expect("Failed to read line");
         part_of_day = input.trim().parse().expect("Pleas enter a number");
     }
-
-    match day_to_do {
-        1 => match part_of_day {
-            1 => println!("Result : {}", day1::part1()),
-            2 => println!("Result : {}", day1::part2()),
+        match day_to_do {
+            1 => match part_of_day {
+                1 => println!("Result : {}", day1::part1()),
+                2 => println!("Result : {}", day1::part2()),
+                _ => println!("Error"),
+            },
+            2 => match part_of_day {
+                1 => println!("Result : {}", day2::part1()),
+                2 => println!("Result : {}", day2::part2()),
+                _ => println!("Error"),
+            },
+            3 => match part_of_day {
+                1 => println!("Result : {}", day3::part1()),
+                2 => println!("Result : {}", day3::part2()),
+                _ => println!("Error"),
+            },
+            4 => match part_of_day {
+                1 => println!("Result : {}", day4::part1()),
+                2 => println!("Result : {}", day4::part2()),
+                _ => println!("Error"),
+            },
+            5 => match part_of_day {
+                1 => println!("Result : {}", day5::part1()),
+                2 => println!("Result : {}", day5::part2()),
+                _ => println!("Error"),
+            },
+            6 => match part_of_day {
+                1 => println!("Result : {}", day6::part1()),
+                2 => day6::part2(),
+                _ => println!("Error"),
+            },
+            7 => match part_of_day {
+                1 => day7::part1(),
+                2 => day7::part2(),
+                _ => println!("Error"),
+            },
+            8 => match part_of_day {
+                1 => day8::part1(),
+                2 => day8::part2(),
+                _ => println!("Error"),
+            },
+            9 => match part_of_day {
+                1 => println!("Result : {}", day9::part1()),
+                2 => println!("Result : {}", day9::part2()),
+                _ => println!("Error"),
+            },
             _ => println!("Error"),
-        },
-        2 => match part_of_day {
-            1 => println!("Result : {}", day2::part1()),
-            2 => println!("Result : {}", day2::part2()),
-            _ => println!("Error"),
-        },
-        3 => match part_of_day {
-            1 => println!("Result : {}", day3::part1()),
-            2 => println!("Result : {}", day3::part2()),
-            _ => println!("Error"),
-        },
-        4 => match part_of_day {
-            1 => println!("Result : {}", day4::part1()),
-            2 => println!("Result : {}", day4::part2()),
-            _ => println!("Error"),
-        },
-        5 => match part_of_day {
-            1 => println!("Result : {}", day5::part1()),
-            2 => println!("Result : {}", day5::part2()),
-            _ => println!("Error"),
-        },
-        6 => match part_of_day {
-            1 => println!("Result : {}", day6::part1()),
-            2 => day6::part2(),
-            _ => println!("Error"),
-        },
-        7 => match part_of_day {
-            1 => day7::part1(),
-            2 => day7::part2(),
-            _ => println!("Error"),
-        },
-        8 => match part_of_day {
-            1 => day8::part1(),
-            2 => day8::part2(),
-            _ => println!("Error"),
-        },
-        9 => match part_of_day {
-            1 => println!("Result : {}", day9::part1()),
-            2 => println!("Result : {}", day9::part2()),
-            _ => println!("Error"),
-        },
-        _ => println!("Error"),
-    }
+        }
+    
 }

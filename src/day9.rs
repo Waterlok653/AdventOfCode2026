@@ -1,10 +1,16 @@
 use std::fs;
+use std::sync::Mutex;
+
+static LIST_OF_CHANGE: Mutex<Vec<(usize, usize)>> = Mutex::new(Vec::new());
 
 pub fn part1() -> i64 {
     let input = fs::read_to_string(
         "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day9.txt",
     )
     .expect("Error reading the file");
+
+    LIST_OF_CHANGE.lock().unwrap().clear();
+
     let inputs = input.split("\n");
 
     let mut board: Vec<Vec<char>> = Vec::new();
@@ -49,6 +55,8 @@ pub fn part2() -> i64 {
     .expect("Error reading the file");
     let inputs = input.split("\n");
 
+    LIST_OF_CHANGE.lock().unwrap().clear();
+
     let mut board: Vec<Vec<char>> = Vec::new();
     let mut sum_of_block = 0;
     for line in inputs {
@@ -68,17 +76,23 @@ pub fn part2() -> i64 {
     }
     find_value(&mut board);
 
-    finde_pavement(sum_of_block, &mut board);
+    finde_pavement(sum_of_block, &mut board, 0, 0, 1, 0, 0);
 
     let mut result = 0i64;
 
     for i in 0..board.len() {
         for j in 0..board[i].len() {
+            print!("{}", board[i][j]);
             result += (get_value_for_op(board[i][j]) * (1 + i as i64 + (j as i64 * 1000i64)));
         }
+        println!()
     }
 
     result
+}
+
+fn push_to_list_of_change(x: usize, y: usize) {
+    LIST_OF_CHANGE.lock().unwrap().push((x, y));
 }
 
 fn find_value(board: &mut Vec<Vec<char>>) {
@@ -164,26 +178,32 @@ fn find_value(board: &mut Vec<Vec<char>>) {
                 ) {
                     (true, false, true, false) => {
                         board[i][j] = '|';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (false, true, false, true) => {
                         board[i][j] = '-';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (false, true, true, false) => {
                         board[i][j] = 'F';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (false, false, true, true) => {
                         board[i][j] = '7';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (true, true, false, false) => {
                         board[i][j] = 'L';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (true, false, false, true) => {
                         board[i][j] = 'J';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     _ => {}
@@ -196,26 +216,32 @@ fn find_value(board: &mut Vec<Vec<char>>) {
                 ) {
                     (true, _, true, _) => {
                         board[i][j] = '|';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (_, true, _, true) => {
                         board[i][j] = '-';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (_, true, true, _) => {
                         board[i][j] = 'F';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (_, _, true, true) => {
                         board[i][j] = '7';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (true, true, _, _) => {
                         board[i][j] = 'L';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     (true, _, _, true) => {
                         board[i][j] = 'J';
+                        push_to_list_of_change(i, j);
                         did_change = true;
                     }
                     _ => {}
@@ -225,12 +251,16 @@ fn find_value(board: &mut Vec<Vec<char>>) {
     }
 }
 
-fn finde_pavement(count_of_block: i32, board: &mut Vec<Vec<char>>) -> bool {
-    let mut x = 0;
-    let mut y = 0;
-    let mut x_from = 1;
-    let mut y_from = 0;
-    let mut sum_visited = 0;
+fn finde_pavement(
+    count_of_block: i32,
+    board: &mut Vec<Vec<char>>,
+    mut x: usize,
+    mut y: usize,
+    mut x_from: usize,
+    mut y_from: usize,
+    mut sum_visited: i32,
+) -> bool {
+    //let mut x_from = 1;
     let mut is_first_time = true;
     while !(x == 0 && y == 0) || is_first_time {
         is_first_time = false;
@@ -317,18 +347,44 @@ fn finde_pavement(count_of_block: i32, board: &mut Vec<Vec<char>>) -> bool {
 
     let mut completed_board = board.clone();
     find_value(&mut completed_board);
-    match containe_a_loop(completed_board, count_of_block) {
+    match containe_a_loop(&completed_board, count_of_block) {
         Loops::None => {}
         Loops::One => {
-            find_value(board);
+            for i in 0..board.len() {
+                for j in 0..board[i].len() {
+                    board[i][j] = completed_board[i][j];
+                }
+            }
             return true;
         }
         Loops::More => {
+            LIST_OF_CHANGE.lock().unwrap().clear();
+            return false;
+        }
+        Loops::Imposible => {
+            LIST_OF_CHANGE.lock().unwrap().clear();
             return false;
         }
     }
     let mut initial = board.clone();
-    find_value(board);
+    for i in 0..board.len() {
+        for j in 0..board[i].len() {
+            board[i][j] = completed_board[i][j];
+        }
+    }
+
+    if board[x][y] != '.' {
+        if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
+            return true;
+        }
+
+        for i in 0..board.len() {
+            for j in 0..board[i].len() {
+                board[i][j] = initial[i][j];
+            }
+        }
+        return false;
+    }
 
     let mut can_connect_top = true;
     let mut can_connect_bottom = true;
@@ -421,164 +477,152 @@ fn finde_pavement(count_of_block: i32, board: &mut Vec<Vec<char>>) -> bool {
         ) {
             (true, _, true, _) => {
                 board[x][y] = '|';
+                push_to_list_of_change(x, y);
             }
             (_, true, _, true) => {
                 board[x][y] = '-';
+                push_to_list_of_change(x, y);
             }
             (_, true, true, _) => {
                 board[x][y] = 'F';
+                push_to_list_of_change(x, y);
             }
             (_, _, true, true) => {
                 board[x][y] = '7';
+                push_to_list_of_change(x, y);
             }
             (true, true, _, _) => {
                 board[x][y] = 'L';
+                push_to_list_of_change(x, y);
             }
             (true, _, _, true) => {
                 board[x][y] = 'J';
+                push_to_list_of_change(x, y);
             }
             _ => {}
         }
 
-        if finde_pavement(count_of_block, board) {
+        if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
             return true;
         }
         board[x][y] = '.';
+        push_to_list_of_change(x, y);
     } else if sum_of_need == 1 {
         if need_connect_bottom {
             if can_connect_right {
                 board[x][y] = 'F';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_top {
                 board[x][y] = '|';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_left {
                 board[x][y] = '7';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
         }
         if need_connect_top {
             if can_connect_right {
                 board[x][y] = 'L';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_left {
                 board[x][y] = 'J';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_bottom {
                 board[x][y] = '|';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
         }
         if need_connect_right {
             if can_connect_top {
                 board[x][y] = 'L';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_left {
                 board[x][y] = '-';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_bottom {
                 board[x][y] = 'F';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
         }
         if need_connect_left {
             if can_connect_right {
                 board[x][y] = '-';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_top {
                 board[x][y] = 'J';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
             if can_connect_bottom {
                 board[x][y] = '7';
-                if finde_pavement(count_of_block, board) {
+                push_to_list_of_change(x, y);
+                if finde_pavement(count_of_block, board, x, y, x_from, y_from, sum_visited) {
                     return true;
                 }
                 board[x][y] = '.';
+                push_to_list_of_change(x, y);
             }
-        }
-    } else {
-        if can_connect_top && can_connect_bottom {
-            board[x][y] = '|';
-            if finde_pavement(count_of_block, board) {
-                return true;
-            }
-            board[x][y] = '.';
-        }
-        if can_connect_top && can_connect_left {
-            board[x][y] = 'J';
-            if finde_pavement(count_of_block, board) {
-                return true;
-            }
-            board[x][y] = '.';
-        }
-        if can_connect_top && can_connect_right {
-            board[x][y] = 'L';
-            if finde_pavement(count_of_block, board) {
-                return true;
-            }
-            board[x][y] = '.';
-        }
-        if can_connect_bottom && can_connect_left {
-            board[x][y] = '7';
-            if finde_pavement(count_of_block, board) {
-                return true;
-            }
-            board[x][y] = '.';
-        }
-        if can_connect_bottom && can_connect_right {
-            board[x][y] = 'F';
-            if finde_pavement(count_of_block, board) {
-                return true;
-            }
-            board[x][y] = '.';
-        }
-        if can_connect_right && can_connect_left {
-            board[x][y] = '-';
-            if finde_pavement(count_of_block, board) {
-                return true;
-            }
-            board[x][y] = '.';
         }
     }
 
@@ -591,18 +635,679 @@ fn finde_pavement(count_of_block: i32, board: &mut Vec<Vec<char>>) -> bool {
     false
 }
 
-fn containe_a_loop(board: Vec<Vec<char>>, count_of_block: i32) -> Loops {
-    for i in 0..board.len() - 1 {
-        for j in 0..board[i].len() - 1 {
-            if board[i][j] != 'F' {
+fn containe_a_loop(board: &Vec<Vec<char>>, count_of_block: i32) -> Loops {
+            for k in 0..LIST_OF_CHANGE.lock().unwrap().len() {
+            let &(i, j) = LIST_OF_CHANGE.lock().unwrap().get(k).unwrap();
+            let mut top = '0';
+            let mut left = '0';
+            let mut bottom = '0';
+            let mut right = '0';
+            if i != 0 {
+                top = board[i - 1][j];
+            }
+            if j != 0 {
+                left = board[i][j - 1];
+            }
+            if i != board.len() - 1 {
+                bottom = board[i + 1][j];
+            }
+            if j != board[i].len() - 1 {
+                right = board[i][j + 1];
+            }
+            match board[i][j] {
+                '#' => {
+                    match top {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {}
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {}
+                        'L' => {}
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {}
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+                }
+                '|' => {
+                    match top {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {}
+                        'F' => {}
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {}
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {}
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {}
+                        'L' => {}
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {}
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {}
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {}
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+                }
+                'F' => {
+                    match top {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {}
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {}
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {}
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {}
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {}
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+                }
+                'L' => {
+                    match top {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {}
+                        'F' => {}
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {}
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {}
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {}
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {}
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+                }
+                '-' => {
+                    match top {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {}
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {}
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {}
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+                }
+                '7' => {
+                    match top {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {}
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {}
+                        'L' => {}
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {}
+                        'F' => {
+                            return Loops::Imposible;
+                        }
+                        'L' => {}
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {}
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+                }
+                'J' => {
+                    match top {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {}
+                        'F' => {}
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {}
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {
+                            return Loops::Imposible;
+                        }
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {}
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {
+                            return Loops::Imposible;
+                        }
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {}
+                        'L' => {}
+                        '-' => {
+                            return Loops::Imposible;
+                        }
+                        '7' => {
+                            return Loops::Imposible;
+                        }
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {}
+                        '|' => {
+                            return Loops::Imposible;
+                        }
+                        'F' => {}
+                        'L' => {
+                            return Loops::Imposible;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {
+                            return Loops::Imposible;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+                }
+                '.' => {
+                    let mut sum_of_link = 0;
+                    match top {
+                        '#' => {}
+                        '|' => {
+                            sum_of_link += 1;
+                        }
+                        'F' => {
+                            sum_of_link += 1;
+                        }
+                        'L' => {}
+                        '-' => {}
+                        '7' => {
+                            sum_of_link += 1;
+                        }
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match left {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {
+                            sum_of_link += 1;
+                        }
+                        'L' => {
+                            sum_of_link += 1;
+                        }
+                        '-' => {
+                            sum_of_link += 1;
+                        }
+                        '7' => {}
+                        'J' => {}
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match right {
+                        '#' => {}
+                        '|' => {}
+                        'F' => {}
+                        'L' => {}
+                        '-' => {
+                            sum_of_link += 1;
+                        }
+                        '7' => {
+                            sum_of_link += 1;
+                        }
+                        'J' => {
+                            sum_of_link += 1;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+
+                    match bottom {
+                        '#' => {}
+                        '|' => {
+                            sum_of_link += 1;
+                        }
+                        'F' => {}
+                        'L' => {
+                            sum_of_link += 1;
+                        }
+                        '-' => {}
+                        '7' => {}
+                        'J' => {
+                            sum_of_link += 1;
+                        }
+                        '0' => {}
+                        _ => {}
+                    }
+                    if sum_of_link > 2 {
+                        return Loops::Imposible;
+                    }
+                }
+                _ => {}
+
+        }
+    }
+
+    while !LIST_OF_CHANGE.lock().unwrap().is_empty() {
+        let (i,j) = LIST_OF_CHANGE.lock().unwrap().remove(0);
+            if board[i][j] == '.' || board[i][j] == '#' {
                 continue;
             }
             let mut x = i;
             let mut y = j;
             let mut is_first = true;
-            let mut x_from = i + 1;
-            let mut y_from = j;
-            let mut sum_visited = 0;
+            let (dx, dy) = start_from(board[x][y]);
+            let mut x_from = (i as i32 + dx) as usize;
+            let mut y_from = (j as i32 + dy) as usize;
+            let mut sum_visited = 0i32;
             while !(x == i && y == j) || is_first {
                 is_first = false;
                 match board[x][y] {
@@ -675,6 +1380,7 @@ fn containe_a_loop(board: Vec<Vec<char>>, count_of_block: i32) -> Loops {
                     '.' => break,
                     _ => {}
                 }
+
                 sum_visited += 1;
             }
             if x == i && j == y {
@@ -682,9 +1388,10 @@ fn containe_a_loop(board: Vec<Vec<char>>, count_of_block: i32) -> Loops {
                     return Loops::One;
                 }
                 return Loops::More;
-            }
+
         }
     }
+
     return Loops::None;
 }
 
@@ -692,4 +1399,14 @@ enum Loops {
     None,
     One,
     More,
+    Imposible,
+}
+
+fn start_from(val: char) -> (i32, i32) {
+    match val {
+        '|' | '7' | 'F' => (1, 0),
+        'J' | 'L' => (-1, 0),
+        '-' => (0, -1),
+        _ => (0, 0),
+    }
 }
