@@ -27,8 +27,20 @@ pub fn part1() -> i64 {
     let mut unions: Vec<usize> = Vec::new();
     let mut unions_size: Vec<usize> = Vec::new();
     let mut operation_on_union: VecDeque<(usize, usize, usize, usize)> = VecDeque::new();
-
-    find_value(&mut board, true, &mut list_of_change, &mut pile, false, 0, &mut unions, &mut unions_size, &mut operation_on_union);
+    let mut position_link_done:HashSet<(usize,usize)> = HashSet::new();
+    let mut history_of_link: VecDeque<(usize, usize)> = VecDeque::new();
+    find_value(
+        &mut board,
+        true,
+        &mut list_of_change,
+        &mut pile,
+        false,
+        0,
+        &mut unions,
+        &mut unions_size,
+        &mut operation_on_union,
+        &mut position_link_done
+        , &mut history_of_link);
 
     let mut result = 0i64;
 
@@ -90,8 +102,19 @@ pub fn part2() -> i64 {
         }
     }
     let mut operation_on_union: VecDeque<(usize, usize, usize, usize)> = VecDeque::new();
-    find_value(&mut board, true, &mut list_of_change, &mut pile, true, 0, &mut unions, &mut unions_size, &mut operation_on_union);
-
+    let mut history_of_link: VecDeque<(usize, usize)> = VecDeque::new();
+    let mut position_link_done:HashSet<(usize,usize)> = HashSet::new();
+    find_value(
+        &mut board,
+        true,
+        &mut list_of_change,
+        &mut pile,
+        true,
+        0,
+        &mut unions,
+        &mut unions_size,
+        &mut operation_on_union,
+        &mut position_link_done, &mut history_of_link);
 
     for i in 0..board.len() {
         for j in 0..board[i].len() {
@@ -113,7 +136,7 @@ pub fn part2() -> i64 {
         &mut unions,
         &mut unions_size,
         &mut operation_on_union,
-    );
+        &mut position_link_done, &mut history_of_link);
 
     let mut result = 0i64;
 
@@ -142,6 +165,7 @@ fn find_value(
     unions: &mut Vec<usize>,
     unions_size: &mut Vec<usize>,
     operation_on_union: &mut VecDeque<(usize, usize, usize, usize)>,
+    position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>,
 ) {
     let mut did_change = true;
     if should_check_all {
@@ -154,6 +178,14 @@ fn find_value(
             }
         }
         if is_pt2 {
+            containe_a_loop(
+                board,
+                count_of_block,
+                list_of_change,
+                unions,
+                unions_size,
+                operation_on_union,
+                position_link_done,history_of_link);
             for i in 0..board.len() - 1 {
                 for j in 0..board[i].len() - 1 {
                     if board[i][j] == '.'
@@ -218,250 +250,96 @@ fn find_value(
                                 _ => {}
                             }
                         }
-                        let sum = x0j1 + x0j2 + x1j3 + x1j0 + x2j3 + x2j0 + x3j1 + x3j2;
-                        match sum {
-                            2 => {
-                                let mut rotate = 0;
-                                let mut take_u = true;
-                                match (x0j1, x0j2, x1j3, x1j0, x2j3, x2j0, x3j1, x3j2) {
-                                    (1, 1, _, _, _, _, _, _) => {}
-                                    (_, _, _, _, _, _, 1, 1) => {
-                                        rotate = 2;
-                                    }
-                                    (_, _, _, 1, _, 1, _, _) => {
-                                        rotate = 1;
-                                    }
-                                    (_, _, 1, _, 1, _, _, _) => {
-                                        rotate = 3;
-                                    }
-                                    (1, _, _, _, _, _, 1, _) => {
-                                        take_u = false;
-                                        rotate = 3;
-                                    }
-                                    (_, 1, _, _, _, _, _, 1) => {
-                                        take_u = false;
-                                        rotate = 1;
-                                    }
-                                    (_, _, 1, 1, _, _, _, _) => {
-                                        take_u = false;
-                                        rotate = 0;
-                                    }
-                                    (_, _, _, _, 1, 1, _, _) => {
-                                        take_u = false;
-                                        rotate = 2;
-                                    }
-                                    _ => {}
+                        let mut is_first_ok = false;
+                        let mut is_second_ok = false;
+                        let mut char_to_use = '0';
+                        for k in 0..=1 {
+                            if x0j1 == 1 {
+                                if k == 0 {
+                                    char_to_use = '|';
+                                } else {
+                                    char_to_use = 'L';
                                 }
-                                let u = [['|', '|'], ['L', 'J']];
-                                let n = [['7', 'F'], ['L', 'J']];
-                                for k in i..=i + 1 {
-                                    for l in j..=j + 1 {
-                                        let mut x = k - i;
-                                        let mut y = l - j;
-                                        if rotate > 1 {
-                                            x = i + 1 - k;
-                                        }
-                                        if rotate % 2 == 1 {
-                                            y = j + 1 - l;
-                                        }
-                                        if take_u {
-                                            apply_move(board, k, l, u[x][y], pile, list_of_change);
-                                        } else {
-                                            apply_move(board, k, l, n[x][y], pile, list_of_change);
-                                        }
-                                    }
+                            } else {
+                                if k == 0 {
+                                    char_to_use = '-';
+                                } else {
+                                    char_to_use = '7';
                                 }
                             }
-                            4 => {
-                                let mut rotate = 0;
-                                let mut take_i = true;
-                                match (x0j1, x0j2, x1j3, x1j0, x2j3, x2j0, x3j1, x3j2) {
-                                    (1, 1, _, _, _, _, 1, 1) => {}
-                                    (_, _, 1, 1, 1, 1, _, _) => {
-                                        rotate = 1;
-                                    },
-                                    (_, _, 1, 1, _, _, 1, 1) => {
-                                        take_i = false;
-                                        rotate = 0;
-                                    },
-                                    (_, 1, _, 1, _, 1, _, 1) => {
-                                        take_i = false;
-                                        rotate = 1;
-                                    },
-                                    (1, 1, _, _, 1, 1, _, _) => {
-                                        take_i = false;
-                                        rotate = 2;
-                                    },
-                                    (1, _, 1, _, 1, _, 1, _) => {
-                                        take_i = false;
-                                        rotate = 3;
-                                    },
-                                    _ => {}
+                            let nb_len_mv = pile.len();
+                            let nb_len_un = operation_on_union.len();
+                            let nb_len_link = history_of_link.len();
+                            apply_move(board, i, j, char_to_use, pile, list_of_change);
+                            find_value(
+                                board,
+                                false,
+                                list_of_change,
+                                pile,
+                                is_pt2,
+                                count_of_block,
+                                unions,
+                                unions_size,
+                                operation_on_union,
+                                position_link_done, history_of_link);
+                            match containe_a_loop(
+                                board,
+                                count_of_block,
+                                list_of_change,
+                                unions,
+                                unions_size,
+                                operation_on_union,
+                                position_link_done, history_of_link) {
+                                Loops::None => {
+                                    if k == 0 {
+                                        is_first_ok = true;
+                                    } else {
+                                        is_second_ok = true;
+                                    }
+                                    let ddd = is_second_ok;
                                 }
-
-                                let I = [['|', '|'], ['|', '|']];
-                                let U = [['L', 'J'], ['F', '7']];
-                                let N = [['-', '-'], ['F', '7']];
-                                let F = [['7', 'F'], ['|', '|']];
-                                let mut is_1_ok = false;
-                                let mut is_2_ok = false;
-                                let nb_op_un = operation_on_union.len();
-                                let nb_op_mv = pile.len();
-                                for m in 0..=1 {
-                                    for k in i..=i + 1 {
-                                        for l in j..=j + 1 {
-                                            let mut x = k - i;
-                                            let mut y = l - j;
-                                            if rotate > 1 {
-                                                x = i + 1 - k;
-                                            }
-                                            if rotate % 2 == 1 {
-                                                y = j + 1 - l;
-                                            }
-                                            if take_i {
-                                                if m == 0 {
-                                                    apply_move(
-                                                        board,
-                                                        k,
-                                                        l,
-                                                        I[x][y],
-                                                        pile,
-                                                        list_of_change,
-                                                    );
-                                                } else {
-                                                    apply_move(
-                                                        board,
-                                                        k,
-                                                        l,
-                                                        U[x][y],
-                                                        pile,
-                                                        list_of_change,
-                                                    );
-                                                }
-                                            }
-                                            else{
-                                                if m == 0 {
-                                                    apply_move(
-                                                        board,
-                                                        k,
-                                                        l,
-                                                        N[x][y],
-                                                        pile,
-                                                        list_of_change,
-                                                    );
-                                                } else {
-                                                    apply_move(
-                                                        board,
-                                                        k,
-                                                        l,
-                                                        F[x][y],
-                                                        pile,
-                                                        list_of_change,
-                                                    );
-                                                }
-                                            }
-                                        }
+                                More => {
+                                    if k == 0 {
+                                        is_first_ok = false;
+                                    } else {
+                                        is_second_ok = false;
                                     }
-                                    match containe_a_loop(
-                                        board,
-                                        count_of_block,
-                                        list_of_change,
-                                        unions,
-                                        unions_size,
-                                        operation_on_union,
-                                    ) {
-                                        Loops::None => {
-                                            if m == 0 {
-                                                is_1_ok = true;
-                                            } else {
-                                                is_2_ok = true;
-                                            }
-                                        }
-                                        Loops::More => {
-                                            if m == 0 {
-                                                is_1_ok = false;
-                                            } else {
-                                                is_2_ok = false;
-                                            }
-                                        }
-                                        Loops::Impossible => {
-                                            println!("IMPOSIBLE XNFKOIG");
-                                        }
-                                    }
-                                    undo_opperation_on_union(
-                                        operation_on_union,
-                                        (operation_on_union.len() - nb_op_un) as i32,
-                                        unions,
-                                        unions_size,
-                                    );
-                                    undo_moves(
-                                        board,
-                                        (pile.len() - nb_op_mv) as i32,
-                                        pile,
-                                        list_of_change,
-                                    );
                                 }
-                                for k in i..=i + 1 {
-                                    for l in j..=j + 1 {
-                                        let mut x = k - i;
-                                        let mut y = l - j;
-                                        if rotate > 1 {
-                                            x = i + 1 - k;
-                                        }
-                                        if rotate % 2 == 1 {
-                                            y = j + 1 - l;
-                                        }
-                                        if take_i {
-                                            if !is_2_ok {
-                                                apply_move(
-                                                    board,
-                                                    k,
-                                                    l,
-                                                    I[x][y],
-                                                    pile,
-                                                    list_of_change,
-                                                );
-                                            }
-                                            if !is_1_ok {
-                                                apply_move(
-                                                    board,
-                                                    k,
-                                                    l,
-                                                    U[x][y],
-                                                    pile,
-                                                    list_of_change,
-                                                );
-                                            }
-                                        }
-                                        else{
-                                            if !is_2_ok {
-                                                apply_move(
-                                                    board,
-                                                    k,
-                                                    l,
-                                                    N[x][y],
-                                                    pile,
-                                                    list_of_change,
-                                                );
-                                            }
-                                            if !is_1_ok {
-                                                apply_move(
-                                                    board,
-                                                    k,
-                                                    l,
-                                                    F[x][y],
-                                                    pile,
-                                                    list_of_change,
-                                                );
-                                            }
-                                        }
-                                    }
+                                Loops::Impossible => {
+                                    println!("asdfsadf");
                                 }
                             }
-                            _ => {
-                                println!("IMPOSIBLE XNKOIG");
-                                return;
+                            undo_moves(
+                                board,
+                                (pile.len() - nb_len_mv) as i32,
+                                pile,
+                                list_of_change,
+                            );
+                            undo_opperation_on_union(
+                                operation_on_union,
+                                (operation_on_union.len() - nb_len_un) as i32,
+                                unions,
+                                unions_size,
+                            );
+                            undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
+                        }
+                        if x0j1 == 1 {
+                            if !is_second_ok {
+                                char_to_use = '|';
                             }
+                            if !is_first_ok {
+                                char_to_use = 'L';
+                            }
+                        } else {
+                            if !is_second_ok {
+                                char_to_use = '-';
+                            }
+                            if !is_first_ok {
+                                char_to_use = '7';
+                            }
+                        }
+                        if !is_first_ok || !is_second_ok {
+                            apply_move(board, i, j, char_to_use, pile, list_of_change);
                         }
                     }
                 }
@@ -647,7 +525,17 @@ fn finde_pavement(
     unions: &mut Vec<usize>,
     unions_size: &mut Vec<usize>,
     operation_on_union: &mut VecDeque<(usize, usize, usize, usize)>,
+    position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>,
 ) -> bool {
+    for i in 0..board.len() {
+        for j in 0..board[i].len() {
+            print!("{}", board[i][j]);
+        }
+        println!();
+    }
+    println!();
+    println!();
+
     //let mut x_from = 1;
     let mut is_first_time = true;
     while !(x == 0 && y == 0) || is_first_time {
@@ -735,7 +623,18 @@ fn finde_pavement(
 
     let nb_of_change = pile.len();
     let nb_of_union_change = operation_on_union.len();
-    find_value(board, false, list_of_change, pile, true, count_of_block, unions, unions_size, operation_on_union);
+    let nb_len_link = history_of_link.len();
+    find_value(
+        board,
+        false,
+        list_of_change,
+        pile,
+        true,
+        count_of_block,
+        unions,
+        unions_size,
+        operation_on_union,
+        position_link_done,history_of_link);
     match containe_a_loop(
         board,
         count_of_block,
@@ -743,7 +642,7 @@ fn finde_pavement(
         unions,
         unions_size,
         operation_on_union,
-    ) {
+        position_link_done,history_of_link) {
         Loops::None => {}
         Loops::More => {
             if unions_size[find_on_unions(unions, 0)] + count_of_block as usize
@@ -763,6 +662,7 @@ fn finde_pavement(
                 unions,
                 unions_size,
             );
+            undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
             list_of_change.clear();
             return false;
         }
@@ -779,6 +679,7 @@ fn finde_pavement(
                 unions,
                 unions_size,
             );
+            undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
             list_of_change.clear();
             return false;
         }
@@ -798,7 +699,7 @@ fn finde_pavement(
             unions,
             unions_size,
             operation_on_union,
-        ) {
+            position_link_done,history_of_link) {
             return true;
         }
 
@@ -815,6 +716,7 @@ fn finde_pavement(
             unions,
             unions_size,
         );
+        undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
         list_of_change.clear();
         return false;
     }
@@ -912,6 +814,7 @@ fn finde_pavement(
             unions,
             unions_size,
         );
+        undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
         return false;
     }
     if sum_of_need == 2 {
@@ -955,7 +858,7 @@ fn finde_pavement(
             unions,
             unions_size,
             operation_on_union,
-        ) {
+            position_link_done,history_of_link) {
             return true;
         }
         undo_moves(board, 1, pile, list_of_change);
@@ -976,7 +879,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -996,7 +899,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1016,7 +919,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1038,7 +941,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1058,7 +961,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1078,7 +981,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1100,7 +1003,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1120,7 +1023,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1140,7 +1043,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1162,7 +1065,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1182,7 +1085,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                ) {
+                    position_link_done,history_of_link) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1202,6 +1105,7 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
+                    position_link_done, history_of_link
                 ) {
                     return true;
                 }
@@ -1223,6 +1127,7 @@ fn finde_pavement(
         unions,
         unions_size,
     );
+    undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
     false
 }
 
@@ -1239,6 +1144,18 @@ fn undo_opperation_on_union(
         let (x, current, old_sum, old_current) = operation_on_union.pop_front().unwrap();
         unions_size[x] = old_sum;
         unions[current] = old_current;
+        nb -= 1;
+    }
+}
+
+fn undo_link(
+    position_link_done: &mut HashSet<(usize, usize)>,
+    mut nb: i32,
+    history_of_link: &mut VecDeque<(usize, usize)>,
+) {
+    while nb > 0 {
+        let (x1,x2) = history_of_link.pop_front().unwrap();
+        position_link_done.remove(&(x1, x2));
         nb -= 1;
     }
 }
@@ -1275,6 +1192,7 @@ fn containe_a_loop(
     unions: &mut Vec<usize>,
     unions_size: &mut Vec<usize>,
     operation_on_union: &mut VecDeque<(usize, usize, usize, usize)>,
+    position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>,
 ) -> Loops {
     let mut list_of_change_local: VecDeque<(usize, usize)> = VecDeque::new();
     while !list_of_change.is_empty() {
@@ -1936,7 +1854,7 @@ fn containe_a_loop(
             _ => {}
         }
     }
-
+    let len_change_link = history_of_link.len();
     'by_change: while !list_of_change_local.is_empty() {
         let (i, j) = list_of_change_local.pop_front().unwrap();
         if board[i][j] == '.' || board[i][j] == '#' {
@@ -1963,91 +1881,133 @@ fn containe_a_loop(
         match board[i][j] {
             '|' => {
                 if find_on_unions(unions, top) == find_on_unions(unions, bottom)
-                    && find_on_unions(unions, current) != find_on_unions(unions, top)
+                    && (!position_link_done.contains(&(current, bottom))
+                        || !position_link_done.contains(&(current, top)))
                 {
                     have_a_loop = true;
                 }
                 if board[i - 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, top);
+
+                    creat_link_pos(current,top, position_link_done, history_of_link);
+                    creat_link_pos(top,current, position_link_done, history_of_link);
+                    
                 }
                 if board[i + 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, bottom);
+                    creat_link_pos(current,bottom, position_link_done, history_of_link);
+                    creat_link_pos(bottom,current, position_link_done, history_of_link);
                 }
             }
             'F' => {
                 if find_on_unions(unions, right) == find_on_unions(unions, bottom)
-                    && find_on_unions(unions, current) != find_on_unions(unions, right)
+                    && (!position_link_done.contains(&(current, right))
+                    || !position_link_done.contains(&(current, bottom)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j + 1] != '.' {
+                    let xx = find_on_unions(unions, right);
+                    let xxx =find_on_unions(unions, bottom);
+                    let xxxx = position_link_done.contains(&(current, bottom));
+                    let xxxxx = position_link_done.contains(&(current, right));
                     union_on_unions(unions, unions_size, operation_on_union, current, right);
+                    creat_link_pos(current,right, position_link_done, history_of_link);
+                    creat_link_pos(right,current, position_link_done, history_of_link);
                 }
                 if board[i + 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, bottom);
+                    creat_link_pos(current,bottom, position_link_done, history_of_link);
+                    creat_link_pos(bottom,current, position_link_done, history_of_link);
                 }
             }
             'L' => {
                 if find_on_unions(unions, right) == find_on_unions(unions, top)
-                    && find_on_unions(unions, current) != find_on_unions(unions, right)
+                    && (!position_link_done.contains(&(current, top))
+                    || !position_link_done.contains(&(current, right)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j + 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, right);
+                    creat_link_pos(current,right, position_link_done, history_of_link);
+                    creat_link_pos(right,current, position_link_done, history_of_link);
                 }
                 if board[i - 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, top);
+                    creat_link_pos(current,top, position_link_done, history_of_link);
+                    creat_link_pos(top,current, position_link_done, history_of_link);
                 }
             }
             '-' => {
                 if find_on_unions(unions, right) == find_on_unions(unions, left)
-                    && find_on_unions(unions, current) != find_on_unions(unions, left)
+                    && (!position_link_done.contains(&(current, right))
+                    || !position_link_done.contains(&(current, left)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j + 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, right);
+                    creat_link_pos(current,right, position_link_done, history_of_link);
+                    creat_link_pos(right,current, position_link_done, history_of_link);
                 }
                 if board[i][j - 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, left);
+                    creat_link_pos(current,left, position_link_done, history_of_link);
+                    creat_link_pos(left,current, position_link_done, history_of_link);
                 }
             }
             '7' => {
                 if find_on_unions(unions, left) == find_on_unions(unions, bottom)
-                    && find_on_unions(unions, current) != find_on_unions(unions, left)
+                    && (!position_link_done.contains(&(current, left))
+                    || !position_link_done.contains(&(current, bottom)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j - 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, left);
+                    creat_link_pos(current,left, position_link_done, history_of_link);
+                    creat_link_pos(left,current, position_link_done, history_of_link);
                 }
                 if board[i + 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, bottom);
+                    creat_link_pos(current,bottom, position_link_done, history_of_link);
+                    creat_link_pos(bottom,current, position_link_done, history_of_link);
                 }
             }
             'J' => {
                 if find_on_unions(unions, left) == find_on_unions(unions, top)
-                    && find_on_unions(unions, current) != find_on_unions(unions, left)
+                    && (!position_link_done.contains(&(current, top))
+                    || !position_link_done.contains(&(current, left)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j - 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, left);
+                    creat_link_pos(current,left, position_link_done, history_of_link);
+                    creat_link_pos(left,current, position_link_done, history_of_link);
                 }
                 if board[i - 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, top);
+                    creat_link_pos(current,top, position_link_done , history_of_link);
+                    creat_link_pos(top,current, position_link_done, history_of_link);
                 }
             }
             '.' => continue,
             _ => {}
         }
         if have_a_loop {
+            undo_link(position_link_done, (history_of_link.len() - len_change_link) as i32, history_of_link);
             return More;
         }
     }
 
     return Loops::None;
+}
+
+fn creat_link_pos(x1:usize,x2:usize,position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>){
+    position_link_done.insert((x1,x2));
+    history_of_link.push_front((x1,x2));
 }
 
 enum Loops {
