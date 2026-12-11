@@ -3,6 +3,7 @@ use ascent::aggregators::sum;
 use ascent::hashbrown::HashSet;
 use std::collections::VecDeque;
 use std::fs;
+use std::ops::Index;
 
 pub fn part1() -> i64 {
     let input = fs::read_to_string(
@@ -27,7 +28,7 @@ pub fn part1() -> i64 {
     let mut unions: Vec<usize> = Vec::new();
     let mut unions_size: Vec<usize> = Vec::new();
     let mut operation_on_union: VecDeque<(usize, usize, usize, usize)> = VecDeque::new();
-    let mut position_link_done:HashSet<(usize,usize)> = HashSet::new();
+    let mut position_link_done: HashSet<(usize, usize)> = HashSet::new();
     let mut history_of_link: VecDeque<(usize, usize)> = VecDeque::new();
     find_value(
         &mut board,
@@ -39,8 +40,9 @@ pub fn part1() -> i64 {
         &mut unions,
         &mut unions_size,
         &mut operation_on_union,
-        &mut position_link_done
-        , &mut history_of_link);
+        &mut position_link_done,
+        &mut history_of_link,
+    );
 
     let mut result = 0i64;
 
@@ -103,7 +105,7 @@ pub fn part2() -> i64 {
     }
     let mut operation_on_union: VecDeque<(usize, usize, usize, usize)> = VecDeque::new();
     let mut history_of_link: VecDeque<(usize, usize)> = VecDeque::new();
-    let mut position_link_done:HashSet<(usize,usize)> = HashSet::new();
+    let mut position_link_done: HashSet<(usize, usize)> = HashSet::new();
     find_value(
         &mut board,
         true,
@@ -114,7 +116,9 @@ pub fn part2() -> i64 {
         &mut unions,
         &mut unions_size,
         &mut operation_on_union,
-        &mut position_link_done, &mut history_of_link);
+        &mut position_link_done,
+        &mut history_of_link,
+    );
 
     for i in 0..board.len() {
         for j in 0..board[i].len() {
@@ -136,7 +140,9 @@ pub fn part2() -> i64 {
         &mut unions,
         &mut unions_size,
         &mut operation_on_union,
-        &mut position_link_done, &mut history_of_link);
+        &mut position_link_done,
+        &mut history_of_link,
+    );
 
     let mut result = 0i64;
 
@@ -165,7 +171,8 @@ fn find_value(
     unions: &mut Vec<usize>,
     unions_size: &mut Vec<usize>,
     operation_on_union: &mut VecDeque<(usize, usize, usize, usize)>,
-    position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>,
+    position_link_done: &mut HashSet<(usize, usize)>,
+    history_of_link: &mut VecDeque<(usize, usize)>,
 ) {
     let mut did_change = true;
     if should_check_all {
@@ -177,100 +184,141 @@ fn find_value(
                 }
             }
         }
-        if is_pt2 {
-            containe_a_loop(
-                board,
-                count_of_block,
-                list_of_change,
-                unions,
-                unions_size,
-                operation_on_union,
-                position_link_done,history_of_link);
-            for i in 0..board.len() - 1 {
-                for j in 0..board[i].len() - 1 {
-                    if board[i][j] == '.'
-                        && board[i][j + 1] == '.'
-                        && board[i + 1][j] == '.'
-                        && board[i + 1][j + 1] == '.'
-                    {
-                        let mut x0j1 = 0;
-                        let mut x0j2 = 0;
-                        let mut x3j1 = 0;
-                        let mut x3j2 = 0;
+        did_change = true;
+        while did_change {
+            did_change = false;
 
-                        let mut x1j0 = 0;
-                        let mut x2j0 = 0;
-                        let mut x1j3 = 0;
-                        let mut x2j3 = 0;
-                        if i != 0 {
-                            match board[i - 1][j] {
-                                '|' | '7' | 'F' => x0j1 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                            match board[i - 1][j + 1] {
-                                '|' | '7' | 'F' => x0j2 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                        }
-                        if i + 1 != board.len() - 1 {
-                            match board[i + 2][j] {
-                                '|' | 'J' | 'L' => x3j1 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                            match board[i + 2][j + 1] {
-                                '|' | 'J' | 'L' => x3j2 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                        }
-                        if j != 0 {
-                            match board[i][j - 1] {
-                                '-' | 'L' | 'F' => x1j0 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                            match board[i + 1][j - 1] {
-                                '-' | 'L' | 'F' => x2j0 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                        }
-                        if j + 1 != board[i].len() - 1 {
-                            match board[i][j + 2] {
-                                '-' | 'J' | '7' => x1j3 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                            match board[i + 1][j + 2] {
-                                '-' | 'J' | '7' => x2j3 += 1,
-                                '.' => break,
-                                _ => {}
-                            }
-                        }
-                        let mut is_first_ok = false;
-                        let mut is_second_ok = false;
-                        let mut char_to_use = '0';
-                        for k in 0..=1 {
-                            if x0j1 == 1 {
-                                if k == 0 {
-                                    char_to_use = '|';
-                                } else {
-                                    char_to_use = 'L';
-                                }
+            if is_pt2 {
+                containe_a_loop(
+                    board,
+                    count_of_block,
+                    list_of_change,
+                    unions,
+                    unions_size,
+                    operation_on_union,
+                    position_link_done,
+                    history_of_link,
+                );
+                let mut allowed_char: Vec<Vec<Vec<char>>> = Vec::new();
+                for i in 0..board.len() {
+                    allowed_char.push(Vec::new());
+                    for j in 0..board[i].len() {
+                        allowed_char[i].push(Vec::new());
+                        if board[i][j] == '.' {
+                            let mut can_connect_top = true;
+                            let mut can_connect_bottom = true;
+                            let mut can_connect_right = true;
+                            let mut can_connect_left = true;
+
+                            if i == 0 {
+                                can_connect_top = false;
                             } else {
-                                if k == 0 {
-                                    char_to_use = '-';
-                                } else {
-                                    char_to_use = '7';
+                                match board[i - 1][j] {
+                                    '#' => can_connect_top = false,
+                                    '-' => can_connect_top = false,
+                                    'L' => can_connect_top = false,
+                                    'J' => can_connect_top = false,
+                                    _ => {}
                                 }
                             }
+                            if j == 0 {
+                                can_connect_left = false;
+                            } else {
+                                match board[i][j - 1] {
+                                    '#' => can_connect_left = false,
+                                    '|' => can_connect_left = false,
+                                    '7' => can_connect_left = false,
+                                    'J' => can_connect_left = false,
+                                    _ => {}
+                                }
+                            }
+                            if i == board.len() - 1 {
+                                can_connect_bottom = false;
+                            } else {
+                                match board[i + 1][j] {
+                                    '#' => can_connect_bottom = false,
+                                    '-' => can_connect_bottom = false,
+                                    'F' => can_connect_bottom = false,
+                                    '7' => can_connect_bottom = false,
+                                    _ => {}
+                                }
+                            }
+                            if j == board[i].len() - 1 {
+                                can_connect_right = false;
+                            } else {
+                                match board[i][j + 1] {
+                                    '#' => can_connect_right = false,
+                                    '|' => can_connect_right = false,
+                                    'F' => can_connect_right = false,
+                                    'L' => can_connect_right = false,
+                                    _ => {}
+                                }
+                            }
+
+                            if let (true, _, true, _) = (
+                                can_connect_top,
+                                can_connect_right,
+                                can_connect_bottom,
+                                can_connect_left,
+                            ) {
+                                allowed_char[i][j].push('|');
+                            }
+                            if let (_, true, _, true) = (
+                                can_connect_top,
+                                can_connect_right,
+                                can_connect_bottom,
+                                can_connect_left,
+                            ) {
+                                allowed_char[i][j].push('-');
+                            }
+                            if let (_, true, true, _) = (
+                                can_connect_top,
+                                can_connect_right,
+                                can_connect_bottom,
+                                can_connect_left,
+                            ) {
+                                allowed_char[i][j].push('F');
+                            }
+                            if let (_, _, true, true) = (
+                                can_connect_top,
+                                can_connect_right,
+                                can_connect_bottom,
+                                can_connect_left,
+                            ) {
+                                allowed_char[i][j].push('7');
+                            }
+                            if let (true, true, _, _) = (
+                                can_connect_top,
+                                can_connect_right,
+                                can_connect_bottom,
+                                can_connect_left,
+                            ) {
+                                allowed_char[i][j].push('L');
+                            }
+                            if let (true, _, _, true) = (
+                                can_connect_top,
+                                can_connect_right,
+                                can_connect_bottom,
+                                can_connect_left,
+                            ) {
+                                allowed_char[i][j].push('J');
+                            }
+                        }
+                    }
+                }
+
+                for i in 0..allowed_char.len(){
+                    for j in 0..allowed_char[i].len() {
+                        if board[i][j] != '.' {
+                            continue;
+                        }
+
+                        let val_to_test = allowed_char[i][j].clone();
+                        for x in val_to_test {
                             let nb_len_mv = pile.len();
                             let nb_len_un = operation_on_union.len();
                             let nb_len_link = history_of_link.len();
-                            apply_move(board, i, j, char_to_use, pile, list_of_change);
+                            apply_move(board, i, j, x, pile, list_of_change);
                             find_value(
                                 board,
                                 false,
@@ -281,7 +329,9 @@ fn find_value(
                                 unions,
                                 unions_size,
                                 operation_on_union,
-                                position_link_done, history_of_link);
+                                position_link_done,
+                                history_of_link,
+                            );
                             match containe_a_loop(
                                 board,
                                 count_of_block,
@@ -289,24 +339,19 @@ fn find_value(
                                 unions,
                                 unions_size,
                                 operation_on_union,
-                                position_link_done, history_of_link) {
-                                Loops::None => {
-                                    if k == 0 {
-                                        is_first_ok = true;
-                                    } else {
-                                        is_second_ok = true;
-                                    }
-                                    let ddd = is_second_ok;
-                                }
+                                position_link_done,
+                                history_of_link,
+                            ) {
+                                Loops::None => {}
                                 More => {
-                                    if k == 0 {
-                                        is_first_ok = false;
-                                    } else {
-                                        is_second_ok = false;
-                                    }
+                                    let index =
+                                        allowed_char[i][j].iter().position(|y| *y == x).unwrap();
+                                    allowed_char[i][j].remove(index);
                                 }
                                 Loops::Impossible => {
-                                    println!("asdfsadf");
+                                    let index =
+                                        allowed_char[i][j].iter().position(|y| *y == x).unwrap();
+                                    allowed_char[i][j].remove(index);
                                 }
                             }
                             undo_moves(
@@ -321,25 +366,48 @@ fn find_value(
                                 unions,
                                 unions_size,
                             );
-                            undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
+                            undo_link(
+                                position_link_done,
+                                (history_of_link.len() - nb_len_link) as i32,
+                                history_of_link,
+                            );
                         }
-                        if x0j1 == 1 {
-                            if !is_second_ok {
-                                char_to_use = '|';
+                        if allowed_char[i][j].len() == 1 {
+                            apply_move(board, i, j, allowed_char[i][j][0], pile, list_of_change);
+                            find_value(
+                                board,
+                                false,
+                                list_of_change,
+                                pile,
+                                is_pt2,
+                                count_of_block,
+                                unions,
+                                unions_size,
+                                operation_on_union,
+                                position_link_done,
+                                history_of_link,
+                            );
+                            match containe_a_loop(
+                                board,
+                                count_of_block,
+                                list_of_change,
+                                unions,
+                                unions_size,
+                                operation_on_union,
+                                position_link_done,
+                                history_of_link,
+                            ) {
+                                Loops::None => {
+                                    did_change = true;
+                                }
+                                More => {
+                                    print!("B")
+                                }
+                                Loops::Impossible => {
+                                    print!("A")
+                                }
                             }
-                            if !is_first_ok {
-                                char_to_use = 'L';
-                            }
-                        } else {
-                            if !is_second_ok {
-                                char_to_use = '-';
-                            }
-                            if !is_first_ok {
-                                char_to_use = '7';
-                            }
-                        }
-                        if !is_first_ok || !is_second_ok {
-                            apply_move(board, i, j, char_to_use, pile, list_of_change);
+                            continue;
                         }
                     }
                 }
@@ -525,17 +593,9 @@ fn finde_pavement(
     unions: &mut Vec<usize>,
     unions_size: &mut Vec<usize>,
     operation_on_union: &mut VecDeque<(usize, usize, usize, usize)>,
-    position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>,
+    position_link_done: &mut HashSet<(usize, usize)>,
+    history_of_link: &mut VecDeque<(usize, usize)>,
 ) -> bool {
-    for i in 0..board.len() {
-        for j in 0..board[i].len() {
-            print!("{}", board[i][j]);
-        }
-        println!();
-    }
-    println!();
-    println!();
-
     //let mut x_from = 1;
     let mut is_first_time = true;
     while !(x == 0 && y == 0) || is_first_time {
@@ -634,7 +694,9 @@ fn finde_pavement(
         unions,
         unions_size,
         operation_on_union,
-        position_link_done,history_of_link);
+        position_link_done,
+        history_of_link,
+    );
     match containe_a_loop(
         board,
         count_of_block,
@@ -642,7 +704,9 @@ fn finde_pavement(
         unions,
         unions_size,
         operation_on_union,
-        position_link_done,history_of_link) {
+        position_link_done,
+        history_of_link,
+    ) {
         Loops::None => {}
         Loops::More => {
             if unions_size[find_on_unions(unions, 0)] + count_of_block as usize
@@ -662,7 +726,11 @@ fn finde_pavement(
                 unions,
                 unions_size,
             );
-            undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
+            undo_link(
+                position_link_done,
+                (history_of_link.len() - nb_len_link) as i32,
+                history_of_link,
+            );
             list_of_change.clear();
             return false;
         }
@@ -679,7 +747,11 @@ fn finde_pavement(
                 unions,
                 unions_size,
             );
-            undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
+            undo_link(
+                position_link_done,
+                (history_of_link.len() - nb_len_link) as i32,
+                history_of_link,
+            );
             list_of_change.clear();
             return false;
         }
@@ -699,7 +771,9 @@ fn finde_pavement(
             unions,
             unions_size,
             operation_on_union,
-            position_link_done,history_of_link) {
+            position_link_done,
+            history_of_link,
+        ) {
             return true;
         }
 
@@ -716,7 +790,11 @@ fn finde_pavement(
             unions,
             unions_size,
         );
-        undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
+        undo_link(
+            position_link_done,
+            (history_of_link.len() - nb_len_link) as i32,
+            history_of_link,
+        );
         list_of_change.clear();
         return false;
     }
@@ -814,7 +892,11 @@ fn finde_pavement(
             unions,
             unions_size,
         );
-        undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
+        undo_link(
+            position_link_done,
+            (history_of_link.len() - nb_len_link) as i32,
+            history_of_link,
+        );
         return false;
     }
     if sum_of_need == 2 {
@@ -858,7 +940,9 @@ fn finde_pavement(
             unions,
             unions_size,
             operation_on_union,
-            position_link_done,history_of_link) {
+            position_link_done,
+            history_of_link,
+        ) {
             return true;
         }
         undo_moves(board, 1, pile, list_of_change);
@@ -879,7 +963,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -899,7 +985,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -919,7 +1007,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -941,7 +1031,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -961,7 +1053,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -981,7 +1075,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1003,7 +1099,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1023,7 +1121,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1043,7 +1143,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1065,7 +1167,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1085,7 +1189,9 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done,history_of_link) {
+                    position_link_done,
+                    history_of_link,
+                ) {
                     return true;
                 }
                 undo_moves(board, 1, pile, list_of_change);
@@ -1105,7 +1211,8 @@ fn finde_pavement(
                     unions,
                     unions_size,
                     operation_on_union,
-                    position_link_done, history_of_link
+                    position_link_done,
+                    history_of_link,
                 ) {
                     return true;
                 }
@@ -1127,7 +1234,11 @@ fn finde_pavement(
         unions,
         unions_size,
     );
-    undo_link(position_link_done, (history_of_link.len() - nb_len_link) as i32, history_of_link);
+    undo_link(
+        position_link_done,
+        (history_of_link.len() - nb_len_link) as i32,
+        history_of_link,
+    );
     false
 }
 
@@ -1154,7 +1265,7 @@ fn undo_link(
     history_of_link: &mut VecDeque<(usize, usize)>,
 ) {
     while nb > 0 {
-        let (x1,x2) = history_of_link.pop_front().unwrap();
+        let (x1, x2) = history_of_link.pop_front().unwrap();
         position_link_done.remove(&(x1, x2));
         nb -= 1;
     }
@@ -1192,7 +1303,8 @@ fn containe_a_loop(
     unions: &mut Vec<usize>,
     unions_size: &mut Vec<usize>,
     operation_on_union: &mut VecDeque<(usize, usize, usize, usize)>,
-    position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>,
+    position_link_done: &mut HashSet<(usize, usize)>,
+    history_of_link: &mut VecDeque<(usize, usize)>,
 ) -> Loops {
     let mut list_of_change_local: VecDeque<(usize, usize)> = VecDeque::new();
     while !list_of_change.is_empty() {
@@ -1889,115 +2001,118 @@ fn containe_a_loop(
                 if board[i - 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, top);
 
-                    creat_link_pos(current,top, position_link_done, history_of_link);
-                    creat_link_pos(top,current, position_link_done, history_of_link);
-                    
+                    creat_link_pos(current, top, position_link_done, history_of_link);
+                    creat_link_pos(top, current, position_link_done, history_of_link);
                 }
                 if board[i + 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, bottom);
-                    creat_link_pos(current,bottom, position_link_done, history_of_link);
-                    creat_link_pos(bottom,current, position_link_done, history_of_link);
+                    creat_link_pos(current, bottom, position_link_done, history_of_link);
+                    creat_link_pos(bottom, current, position_link_done, history_of_link);
                 }
             }
             'F' => {
                 if find_on_unions(unions, right) == find_on_unions(unions, bottom)
                     && (!position_link_done.contains(&(current, right))
-                    || !position_link_done.contains(&(current, bottom)))
+                        || !position_link_done.contains(&(current, bottom)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j + 1] != '.' {
                     let xx = find_on_unions(unions, right);
-                    let xxx =find_on_unions(unions, bottom);
+                    let xxx = find_on_unions(unions, bottom);
                     let xxxx = position_link_done.contains(&(current, bottom));
                     let xxxxx = position_link_done.contains(&(current, right));
                     union_on_unions(unions, unions_size, operation_on_union, current, right);
-                    creat_link_pos(current,right, position_link_done, history_of_link);
-                    creat_link_pos(right,current, position_link_done, history_of_link);
+                    creat_link_pos(current, right, position_link_done, history_of_link);
+                    creat_link_pos(right, current, position_link_done, history_of_link);
                 }
                 if board[i + 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, bottom);
-                    creat_link_pos(current,bottom, position_link_done, history_of_link);
-                    creat_link_pos(bottom,current, position_link_done, history_of_link);
+                    creat_link_pos(current, bottom, position_link_done, history_of_link);
+                    creat_link_pos(bottom, current, position_link_done, history_of_link);
                 }
             }
             'L' => {
                 if find_on_unions(unions, right) == find_on_unions(unions, top)
                     && (!position_link_done.contains(&(current, top))
-                    || !position_link_done.contains(&(current, right)))
+                        || !position_link_done.contains(&(current, right)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j + 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, right);
-                    creat_link_pos(current,right, position_link_done, history_of_link);
-                    creat_link_pos(right,current, position_link_done, history_of_link);
+                    creat_link_pos(current, right, position_link_done, history_of_link);
+                    creat_link_pos(right, current, position_link_done, history_of_link);
                 }
                 if board[i - 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, top);
-                    creat_link_pos(current,top, position_link_done, history_of_link);
-                    creat_link_pos(top,current, position_link_done, history_of_link);
+                    creat_link_pos(current, top, position_link_done, history_of_link);
+                    creat_link_pos(top, current, position_link_done, history_of_link);
                 }
             }
             '-' => {
                 if find_on_unions(unions, right) == find_on_unions(unions, left)
                     && (!position_link_done.contains(&(current, right))
-                    || !position_link_done.contains(&(current, left)))
+                        || !position_link_done.contains(&(current, left)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j + 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, right);
-                    creat_link_pos(current,right, position_link_done, history_of_link);
-                    creat_link_pos(right,current, position_link_done, history_of_link);
+                    creat_link_pos(current, right, position_link_done, history_of_link);
+                    creat_link_pos(right, current, position_link_done, history_of_link);
                 }
                 if board[i][j - 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, left);
-                    creat_link_pos(current,left, position_link_done, history_of_link);
-                    creat_link_pos(left,current, position_link_done, history_of_link);
+                    creat_link_pos(current, left, position_link_done, history_of_link);
+                    creat_link_pos(left, current, position_link_done, history_of_link);
                 }
             }
             '7' => {
                 if find_on_unions(unions, left) == find_on_unions(unions, bottom)
                     && (!position_link_done.contains(&(current, left))
-                    || !position_link_done.contains(&(current, bottom)))
+                        || !position_link_done.contains(&(current, bottom)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j - 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, left);
-                    creat_link_pos(current,left, position_link_done, history_of_link);
-                    creat_link_pos(left,current, position_link_done, history_of_link);
+                    creat_link_pos(current, left, position_link_done, history_of_link);
+                    creat_link_pos(left, current, position_link_done, history_of_link);
                 }
                 if board[i + 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, bottom);
-                    creat_link_pos(current,bottom, position_link_done, history_of_link);
-                    creat_link_pos(bottom,current, position_link_done, history_of_link);
+                    creat_link_pos(current, bottom, position_link_done, history_of_link);
+                    creat_link_pos(bottom, current, position_link_done, history_of_link);
                 }
             }
             'J' => {
                 if find_on_unions(unions, left) == find_on_unions(unions, top)
                     && (!position_link_done.contains(&(current, top))
-                    || !position_link_done.contains(&(current, left)))
+                        || !position_link_done.contains(&(current, left)))
                 {
                     have_a_loop = true;
                 }
                 if board[i][j - 1] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, left);
-                    creat_link_pos(current,left, position_link_done, history_of_link);
-                    creat_link_pos(left,current, position_link_done, history_of_link);
+                    creat_link_pos(current, left, position_link_done, history_of_link);
+                    creat_link_pos(left, current, position_link_done, history_of_link);
                 }
                 if board[i - 1][j] != '.' {
                     union_on_unions(unions, unions_size, operation_on_union, current, top);
-                    creat_link_pos(current,top, position_link_done , history_of_link);
-                    creat_link_pos(top,current, position_link_done, history_of_link);
+                    creat_link_pos(current, top, position_link_done, history_of_link);
+                    creat_link_pos(top, current, position_link_done, history_of_link);
                 }
             }
             '.' => continue,
             _ => {}
         }
         if have_a_loop {
-            undo_link(position_link_done, (history_of_link.len() - len_change_link) as i32, history_of_link);
+            undo_link(
+                position_link_done,
+                (history_of_link.len() - len_change_link) as i32,
+                history_of_link,
+            );
             return More;
         }
     }
@@ -2005,9 +2120,14 @@ fn containe_a_loop(
     return Loops::None;
 }
 
-fn creat_link_pos(x1:usize,x2:usize,position_link_done: &mut HashSet<(usize, usize)>, history_of_link: &mut VecDeque<(usize, usize)>){
-    position_link_done.insert((x1,x2));
-    history_of_link.push_front((x1,x2));
+fn creat_link_pos(
+    x1: usize,
+    x2: usize,
+    position_link_done: &mut HashSet<(usize, usize)>,
+    history_of_link: &mut VecDeque<(usize, usize)>,
+) {
+    position_link_done.insert((x1, x2));
+    history_of_link.push_front((x1, x2));
 }
 
 enum Loops {
