@@ -1,11 +1,6 @@
 use std::collections::{HashMap, HashSet};
-use std::fs;
 
-pub fn part1() -> i32 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day6.txt",
-    )
-    .expect("Error reading the file");
+pub fn part1(input: &str) -> String {
     let inputs = input.split("\n");
     let mut nodes: HashMap<i32, Node> = HashMap::new();
 
@@ -90,7 +85,7 @@ pub fn part1() -> i32 {
     }
     println!();
     let x = table.len() / 2;
-    table[x][x]
+    table[x][x].to_string()
 }
 /*
 [0-0][1-0][2-0]
@@ -118,11 +113,7 @@ struct Possition {
     y: i32,
 }
 
-pub fn part2() {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day6.txt",
-    )
-    .expect("Error reading the file");
+pub fn part2(input: &str) -> String {
     let inputs = input.split("\n");
     let mut nodes: HashMap<i32, Node> = HashMap::new();
 
@@ -274,5 +265,5 @@ pub fn part2() {
     let x = 47 - pos2[0].x;
     let y = 30 - pos2[0].y;
 
-    println!("Result : {},{}", x + pos[3].x, y + pos[3].y);
+    format!("{},{}", x + pos[3].x, y + pos[3].y)
 }

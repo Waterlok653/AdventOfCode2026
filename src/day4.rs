@@ -1,10 +1,4 @@
-use std::fs;
-
-pub fn part1() -> i32 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day4.txt",
-    )
-    .expect("Error reading the file");
+pub fn part1(input: &str) -> i32 {
     let inputs = input.lines();
     let mut sum = 0;
     for bar_code in inputs {
@@ -50,11 +44,7 @@ pub fn part1() -> i32 {
     }
     sum
 }
-pub fn part2() -> i32 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day4.txt",
-    )
-    .expect("Error reading the file");
+pub fn part2(input: &str) -> i32 {
     let bar_code = input.replace("\n", "");
     let mut sum = 0;
     let mut is_correct = false;

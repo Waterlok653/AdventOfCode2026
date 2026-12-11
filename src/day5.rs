@@ -1,11 +1,6 @@
 use std::collections::{HashMap, VecDeque};
-use std::fs;
 
-pub fn part1() -> i32 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day5.txt",
-    )
-    .expect("Error reading the file");
+pub fn part1(input: &str) -> i32 {
     let binding = input.replace("[", "").replace("]", "");
     let mut inputs = binding.split(" ");
 
@@ -81,11 +76,7 @@ fn from_dec_to_octal(mut val: i32) -> i32 {
     result
 }
 
-pub fn part2() -> i32 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day5.txt",
-    )
-    .expect("Error reading the file");
+pub fn part2(input: &str) -> i32 {
     let binding = input.replace("[", "").replace("]", "");
     let mut inputs = binding.split(" ");
 

@@ -1,11 +1,6 @@
 use std::collections::{HashSet, VecDeque};
-use std::fs;
 
-pub fn part1() -> i64 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day11.txt",
-    )
-    .expect("Error reading the file");
+pub fn part1(input: &str) -> i64 {
     let mut inputs = input.split("\n");
 
     let mut acc = 2026i64;
@@ -43,11 +38,7 @@ pub fn part1() -> i64 {
     acc
 }
 
-pub fn part2() -> i64 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day11.txt",
-    )
-    .expect("Error reading the file");
+pub fn part2(input: &str) -> i64 {
     let mut inputs = input.rsplit("\n");
 
     let mut new_val:VecDeque<i64> = VecDeque::new();

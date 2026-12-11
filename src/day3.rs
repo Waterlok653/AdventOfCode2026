@@ -1,12 +1,7 @@
 use std::cmp::min;
 use std::collections::HashSet;
-use std::fs;
 
-pub fn part1() -> i32 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day3.txt",
-    )
-    .expect("Error reading the file");
+pub fn part1(input: &str) -> i32 {
     let inputs = input.split("\n");
     let mut datas: Vec<DataDay3> = Vec::new();
     let mut hash_of_pos: HashSet<DataDay3> = HashSet::new();
@@ -55,11 +50,7 @@ struct DataDay3 {
     y_pos: i32,
 }
 
-pub fn part2() -> i32 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day3.txt",
-    )
-    .expect("Error reading the file");
+pub fn part2(input: &str) -> i32 {
     let inputs = input.split("\n");
     let mut datas: Vec<DataDay3> = Vec::new();
     let mut hash_of_pos: HashSet<DataDay3> = HashSet::new();

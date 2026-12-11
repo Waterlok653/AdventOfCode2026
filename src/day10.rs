@@ -1,8 +1,6 @@
 use std::collections::HashMap;
-use std::fs;
 
-pub fn part1() -> i64 {
-    let input = fs::read_to_string("/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day10.txt").expect("Error reading the file");
+pub fn part1(input: &str) -> i64 {
     let inputs = input.split("\n");
 
     let mut nodes:HashMap<(i64, i64), node> = HashMap::new();
@@ -71,9 +69,7 @@ pub fn part1() -> i64 {
     result
 }
 
-pub fn part2() -> i64 {
-    let input = fs::read_to_string("/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day10.txt").expect("Error reading the file");
-    let inputs = input.split("\n");
+pub fn part2(_input: &str) -> i64 {
     0
 }
 #[derive(Clone)]

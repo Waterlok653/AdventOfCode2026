@@ -1,10 +1,4 @@
-use std::fs;
-
-pub fn part1() {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day8.txt",
-    )
-    .expect("Error reading the file");
+pub fn part1(input: &str) -> String {
     let mut inputs = input.split("\n");
 
     let mut password = inputs
@@ -42,18 +36,14 @@ pub fn part1() {
             break;
         }
     }
-    print!("Result : ");
+    let mut result = String::new();
     for i in password_start - 1..password_start + password_length - 1 {
-        print!("{}", password.chars().nth(i as usize).unwrap());
+        result.push(password.chars().nth(i as usize).unwrap());
     }
-    println!();
+    result
 }
 
-pub fn part2() {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day8.txt",
-    )
-    .expect("Error reading the file");
+pub fn part2(input: &str) -> String {
     let mut inputs = input.split("\n");
 
     let mut password = inputs
@@ -81,11 +71,11 @@ pub fn part2() {
         .parse::<i64>()
         .unwrap();
 
-    print!("Result : ");
+    let mut result = String::new();
     for i in password_start - 1..password_start + password_length - 1 {
-        print!("{}", find_char_for(i, password.to_string()));
+        result.push(find_char_for(i, password.to_string()));
     }
-    println!();
+    result
 }
 
 fn find_char_for(index: i64, root: String) -> char {

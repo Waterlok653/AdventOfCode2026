@@ -1,13 +1,8 @@
 use linrow::matrix::Matrix;
 use std::collections::HashMap;
-use std::fs;
 
-pub fn part1() {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day7.txt",
-    )
-    .expect("Error reading the file")
-    .replace(",", " ");
+pub fn part1(input: &str) -> String {
+    let input = input.replace(",", " ");
     let inputs = input.split("\n");
     let mut list_of_order: HashMap<String, Position> = HashMap::new();
     for order in inputs {
@@ -50,11 +45,11 @@ pub fn part1() {
 
     let shovel = list_of_order.get("SHOVEL").unwrap();
 
-    println!(
-        "Result : {},{}",
+    format!(
+        "{},{}",
         shovel.get_x(&list_of_order),
         shovel.get_y(&list_of_order)
-    );
+    )
 }
 
 struct Position {
@@ -90,12 +85,8 @@ impl Position {
     }
 }
 
-pub fn part2() {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day7.txt",
-    )
-    .expect("Error reading the file")
-    .replace(",", " ");
+pub fn part2(input: &str) -> String {
+    let input = input.replace(",", " ");
     let inputs = input.lines();
 
     let mut list_of_order: Vec<(String, Position)> = Vec::new();
@@ -351,15 +342,15 @@ pub fn part2() {
             }
         }
     }
-    println!(
-        "Result : {},{}",
+    format!(
+        "{},{}",
         value_of_node_x
             .get(name_of_column.get("X").unwrap())
             .unwrap(),
         value_of_node_y
             .get(name_of_column.get("X").unwrap())
             .unwrap()
-    );
+    )
 }
 
 #[derive(PartialEq, Eq)]

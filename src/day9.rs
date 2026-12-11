@@ -2,15 +2,9 @@ use crate::day9::Loops::More;
 use ascent::aggregators::sum;
 use ascent::hashbrown::HashSet;
 use std::collections::VecDeque;
-use std::fs;
 use std::ops::Index;
 
-pub fn part1() -> i64 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day9.txt",
-    )
-    .expect("Error reading the file");
-
+pub fn part1(input: &str) -> i64 {
     let mut pile: VecDeque<(usize, usize, char)> = VecDeque::new();
     let mut list_of_change: VecDeque<(usize, usize)> = VecDeque::new();
 
@@ -69,11 +63,7 @@ fn get_value_for_op(opp: char) -> i64 {
     }
 }
 
-pub fn part2() -> i64 {
-    let input = fs::read_to_string(
-        "/home/yoanndediesbach/Documents/prog/AoC/AdventOfCode2026/src/inputs/day9.txt",
-    )
-    .expect("Error reading the file");
+pub fn part2(input: &str) -> i64 {
     let inputs = input.split("\n");
 
     let mut pile: VecDeque<(usize, usize, char)> = VecDeque::new();
@@ -120,13 +110,6 @@ pub fn part2() -> i64 {
         &mut history_of_link,
     );
 
-    for i in 0..board.len() {
-        for j in 0..board[i].len() {
-            print!("{}", board[i][j]);
-        }
-        println!();
-    }
-
     finde_pavement(
         sum_of_block,
         &mut board,
@@ -148,10 +131,8 @@ pub fn part2() -> i64 {
 
     for i in 0..board.len() {
         for j in 0..board[i].len() {
-            print!("{}", board[i][j]);
             result += (get_value_for_op(board[i][j]) * (1 + i as i64 + (j as i64 * 1000i64)));
         }
-        println!()
     }
 
     result
